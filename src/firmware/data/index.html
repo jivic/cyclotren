@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CycloTren PoC</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <h1>CycloTren</h1>
+      <div class="badges">
+        <span id="connBadge" class="badge badge-offline">Odpojené</span>
+        <span id="sessionBadge" class="badge badge-idle">IDLE</span>
+      </div>
+    </header>
+
+    <section class="metrics" aria-label="Živá telemetria">
+      <article class="card card-primary">
+        <span class="label">Kadencia</span>
+        <strong id="rpmValue" class="value">0</strong>
+        <span class="unit">RPM</span>
+      </article>
+      <article class="card card-primary">
+        <span class="label">Rýchlosť</span>
+        <strong id="speedValue" class="value">0.0</strong>
+        <span class="unit">km/h</span>
+      </article>
+      <article class="card">
+        <span class="label">Čas jazdy</span>
+        <strong id="timeValue" class="value">00:00</strong>
+        <span class="unit">mm:ss</span>
+      </article>
+      <article class="card">
+        <span class="label">Vzdialenosť</span>
+        <strong id="distanceValue" class="value">0.00</strong>
+        <span class="unit">km</span>
+      </article>
+    </section>
+
+    <section class="controls" aria-label="Ovládanie relácie">
+      <button id="btnStart" class="btn btn-start" type="button">Štart</button>
+      <button id="btnPause" class="btn btn-pause" type="button">Pauza</button>
+      <button id="btnStop" class="btn btn-stop" type="button">Stop / Reset</button>
+    </section>
+
+    <footer class="footer">
+      <p>Záťaž (1–8) nastavuj mechanickým kolieskom na riadidlách.</p>
+    </footer>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

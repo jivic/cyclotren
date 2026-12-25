@@ -1,0 +1,3 @@
+# Local Wi-Fi secrets must never be committed
+include/secrets.h
+.pio/
