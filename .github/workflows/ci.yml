@@ -1,0 +1,80 @@
+name: CycloTren CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  cpp-tests:
+    name: C++ Core Unit & Integration Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile and run unit tests
+        run: |
+          CORE_SRCS="src/firmware/lib/cyclotren_core/SensorProcessor.cpp src/firmware/lib/cyclotren_core/SessionManager.cpp src/firmware/lib/cyclotren_core/ProtocolCodec.cpp"
+          INC="-I src/firmware/lib/cyclotren_core"
+          mkdir -p build/tests
+          for f in tests/unit/*.cpp tests/integration/*.cpp; do
+            out="build/tests/$(basename "${f%.cpp}")"
+            echo "Building $f -> $out"
+            g++ -std=c++17 -Wall -Wextra -Werror $INC "$f" $CORE_SRCS -o "$out"
+            "$out"
+          done
+
+  webui-contract:
+    name: Web UI & Secrets Contract Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run Web UI contract test
+        run: node tests/integration/test_webui_contract.mjs
+
+  firmware-build:
+    name: Build ESP8266 Firmware & LittleFS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio
+          key: ${{ runner.os }}-pio-${{ hashFiles('src/firmware/platformio.ini') }}
+      - name: Install PlatformIO
+        run: pip install --no-cache-dir platformio
+      - name: Build firmware & LittleFS image
+        run: |
+          pio run -d src/firmware -e d1_mini
+          pio run -d src/firmware -e d1_mini -t buildfs
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyclotren-d1-mini
+          path: |
+            src/firmware/.pio/build/d1_mini/firmware.bin
+            src/firmware/.pio/build/d1_mini/littlefs.bin
+
+  docs-build:
+    name: Build MkDocs Portal
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install MkDocs dependencies
+        run: pip install --no-cache-dir -r requirements.txt
+      - name: Build docs
+        run: mkdocs build --strict
