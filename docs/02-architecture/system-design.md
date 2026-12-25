@@ -21,7 +21,6 @@
 | **Prepojenie senzora** | 2× Dupont vodič (+ voliteľne 10 kΩ pull-up / 100 nF RC filter) | Neinvazívne napojenie na konektor kábla computeru (`22` ↔ `36`, senzor `35`) | ~0–1 € |
 
 > **Poznámka k mechanickej záťaži:** Podľa originálneho návodu sa záťaž (`1–8`) ovláda čisto mechanicky otočným kolieskom (`82`) a lankom (`78/79`). V PoC Variante A ostáva záťaž manuálna; prípadné doplnenie servomotora na lanko je mimo rozsahu PoC.
-
 > **Overenie pred zapojením (Pre-Assembly Gate):** Multimetrom overiť polaritu a spínanie 2-pinového konektora kábla `22` (typicky bezpotenciálový jazýčkový kontakt / Reed switch spínaný k GND pri každej otáčke).
 
 ### 2.2 Bloková schéma HW
