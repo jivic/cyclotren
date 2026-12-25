@@ -1,0 +1,12 @@
+{
+  "description": "Sample simulated reed-switch pulse profile for InSportline Jupiter PoC",
+  "metersPerPulse": 2.0,
+  "pulsesMs": [1000, 2000, 3000, 4000, 5000],
+  "expected": {
+    "rpm": 60,
+    "speedKmh": 7.2,
+    "distanceKm": 0.008,
+    "elapsedSec": 4,
+    "autoPauseAtMs": 9000
+  }
+}
