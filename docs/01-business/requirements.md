@@ -1,19 +1,60 @@
-# Základné požiadavky (Requirements)
+# Základné požiadavky (Requirements) — Proof of Concept (PoC, Varianta A)
 
 > Tento dokument pripravuje a udržiava **Business Analyst**.
 
 ## 1. Kontext a cieľ projektu
 
-Cieľom projektu **CycloTren** je vytvoriť kompletné hardvérové a softvérové riešenie (HW + SW), ktoré nahradí pôvodnú zastaralú riadiacu/ovládaciu jednotku cyklotrenažéra **InSportline Jupiter IN 650** a umožní jeho plnohodnotné ovládanie a sledovanie tréningu cez tablet alebo telefón.
+Cieľom projektu **CycloTren** je nahradiť pôvodný zastaralý computer (položka `16` v návode) magnetického rotopedu **InSportline Jupiter** moderným ovládaním a zobrazením tréningu cez tablet alebo telefón.
+
+Na základe technickej kontroly originálneho návodu bolo potvrdené, že rotoped používa **čisto mechanickú reguláciu záťaže** (otočné koliesko `82` + lanká `78/79`, stupne `1–8`) a pôvodný computer je napájaný zo 4× AA batérií (bez sieťového adaptéra).
+
+### Cieľ Proof-of-Concept (PoC) verzie — Varianta A
+Overiť na reálnom trenažéri základný end-to-end tok s **nulovými dodatočnými HW nákladmi**:
+1. Snímanie pohybu (otáčok) z pôvodného senzora trenažéra (kábel `22`/`36`).
+2. Bezdrôtový prenos živej telemetrie do aplikácie v tablete/telefóne.
+3. Základné riadenie tréningovej relácie vrátane automatickej pauzy pri zastavení šliapania.
+
+### Rozsah PoC (In Scope / Out of Scope)
+- **V rozsahu PoC:**
+  - Pripojenie k riadiacej jednotke z tabletu/telefónu a zobrazenie stavu spojenia.
+  - Zobrazenie živej telemetrie: čas jazdy, kadencia (`0–250 RPM`), rýchlosť (`0–99,9 km/h`) a prejdená vzdialenosť (`0–99,9 km`).
+  - Riadenie tréningovej relácie (`Štart`, `Pauza`, `Stop/Reset`) vrátane automatickej pauzy pri zastavení šliapania (ekvivalent pôvodného `P BREAK`).
+  - Neinvazívne napojenie na pôvodný konektor senzora otáčok a USB napájanie riadiacej jednotky.
+- **Mimo rozsahu PoC (budúce fázy):**
+  - Elektronické ovládanie mechanického lanka záťaže (napr. pridaním servomotora) — v PoC sa záťaž `1–8` mení pôvodným mechanickým kolieskom.
+  - Snímanie tepovej frekvencie (kábel `3` z rukovätí) a výpočet spálených kalórií.
+  - Používateľské účty, história tréningov, tréningové programy.
+  - Integrácia s externými aplikáciami (Zwift, Kinomap, Strava) cez BLE FTMS a OTA aktualizácie.
+
+---
 
 ## 2. Používateľské príbehy (User Stories)
 
-- *Doplní Business Analyst.*
+| ID | Rola | Používateľský príbeh | Priorita |
+| :--- | :--- | :--- | :--- |
+| **US-01** | Jazdec | Ako jazdec chcem na tablete alebo telefóne vidieť dostupný trenažér a pripojiť sa k nemu, aby som mohol sledovať jazdu bez pôvodného computeru. | Must Have |
+| **US-02** | Jazdec | Ako jazdec chcem v reálnom čase vidieť čas jazdy, aktuálnu kadenciu (RPM), rýchlosť (km/h) a prejdenú vzdialenosť (km), aby som mal prehľad o svojom výkone. | Must Have |
+| **US-03** | Jazdec | Ako jazdec chcem spustiť, pozastaviť a ukončiť/vynulovať tréningovú reláciu, pričom keď prestanem šliapať, relácia sa automaticky pozastaví. | Must Have |
+| **US-04** | Jazdec | Ako jazdec chcem v aplikácii jasne vidieť, ak dôjde k strate spojenia s trenažérom, a po obnovení spojenia pokračovať alebo reláciu zresetovať. | Must Have |
+
+---
 
 ## 3. Funkčné požiadavky
 
-- *Doplní Business Analyst.*
+| ID | Názov | Popis |
+| :--- | :--- | :--- |
+| **FR-01** | Snímanie otáčok a výpočet telemetrie | Riadiaca jednotka sníma impulzy zo senzora otáčok trenažéra (`22`/`36`), počíta aktuálnu kadenciu (`0–250 RPM`), rýchlosť (`0–99,9 km/h`) a prírastok vzdialenosti (`0–99,9 km`). |
+| **FR-02** | Bezdrôtová komunikácia | Riadiaca jednotka komunikuje bezdrôtovo s klientskou aplikáciou v tablete/telefóne a prenáša živú telemetriu a stavy relácie. |
+| **FR-03** | Riadenie relácie a Auto-pauza | Aplikácia umožňuje spustiť, pozastaviť a ukončiť/vynulovať meranie tréningu. Čas a vzdialenosť sa počítajú iba počas aktívneho šliapania; pri zastavení pedálov (timeout bez impulzu) sa relácia automaticky pozastaví (`PAUSED`). |
+| **FR-04** | Indikácia stavu spojenia | Aplikácia jasne zobrazuje stav pripojenia (odpojené, pripájanie, pripojené) a upozorní na výpadok spojenia. |
+
+---
 
 ## 4. Nefunkčné požiadavky
 
-- *Doplní Business Analyst.*
+| ID | Kategória | Požiadavka |
+| :--- | :--- | :--- |
+| **NFR-01** | Frekvencia telemetrie | Živá telemetria v aplikácii sa aktualizuje minimálne **1× za sekundu** (1 Hz) počas aktívneho spojenia. |
+| **NFR-02** | Presnosť odčítania impulzov | Snímanie impulzov zo senzora otáčok musí byť ošetrené proti zákmitom (debounce), aby nedochádzalo k falošným špičkám RPM. |
+| **NFR-03** | Použiteľnosť (UX) | Rozhranie aplikácie musí byť prehľadné a pohodlne čitateľné aj ovládateľné dotykom na obrazovke telefónu aj tabletu počas šliapania. |
+| **NFR-04** | Neinvazívnosť zapojenia | PoC riešenie sa pripája k existujúcemu konektoru senzora otáčok bez trvalého poškodenia pôvodnej kabeláže trenažéra (`NFR-04`). |
