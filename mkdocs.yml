@@ -1,0 +1,71 @@
+site_name: CycloTren
+site_description: HW+SW riešenie pre nahradenie ovládania cyklotrenažéra InSportline Jupiter IN 650 ovládaním cez tablet/telefón
+site_author: jivic
+repo_url: https://github.com/jivic/cyclotren
+repo_name: jivic/cyclotren
+
+theme:
+  name: material
+  language: sk
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Prepnúť na tmavý režim
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Prepnúť na svetlý režim
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - tables
+  - toc:
+      permalink: true
+
+plugins:
+  - search
+
+nav:
+  - Pracovný tok: docs.md
+  - Biznis:
+      - Základné požiadavky: 01-business/requirements.md
+      - Slovník pojmov: 01-business/domain-glossary.md
+      - Akceptačné kritériá: 01-business/acceptance-criteria.md
+  - Architektúra:
+      - Systémový návrh: 02-architecture/system-design.md
+      - Dátový model: 02-architecture/data-model.md
+  - Technický dizajn:
+      - API špecifikácia: 03-technical/api-specs.md
+      - Štandardy kódu: 03-technical/coding-standards.md
+      - Rozpad modulov: 03-technical/module-breakdown.md
+  - Bezpečnosť:
+      - Model hrozieb: 04-security/threat-model.md
+      - Správa tajomstiev: 04-security/secret-management.md
+      - Limity a audit: 04-security/rate-limits-audit.md
