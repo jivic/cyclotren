@@ -15,10 +15,12 @@
   const btnStart = document.getElementById("btnStart");
   const btnPause = document.getElementById("btnPause");
   const btnStop = document.getElementById("btnStop");
+  const btnOldCompPower = document.getElementById("btnOldCompPower");
 
   let ws = null;
   let lastMessageAt = 0;
   let reconnectTimer = null;
+  let oldCompPowerOn = false;
 
   function formatTime(totalSeconds) {
     const mins = Math.floor(totalSeconds / 60);
@@ -52,12 +54,22 @@
     }
   }
 
+  function setOldCompPowerUi(isOn) {
+    oldCompPowerOn = Boolean(isOn);
+    btnOldCompPower.setAttribute("aria-pressed", String(oldCompPowerOn));
+    btnOldCompPower.classList.toggle("is-on", oldCompPowerOn);
+    btnOldCompPower.textContent = oldCompPowerOn
+      ? "Pôvodný displej (AK070A): ZAPNUTÝ"
+      : "Pôvodný displej (AK070A): VYPNUTÝ";
+  }
+
   function updateTelemetry(data) {
     rpmValue.textContent = String(data.rpm ?? 0);
     speedValue.textContent = Number(data.speedKmh ?? 0).toFixed(1);
     timeValue.textContent = formatTime(Number(data.elapsedSec ?? 0));
     distanceValue.textContent = Number(data.distanceKm ?? 0).toFixed(2);
     setSessionStatus(data.status || "IDLE");
+    setOldCompPowerUi(data.oldCompPower);
   }
 
   function sendCmd(cmd) {
@@ -129,6 +141,9 @@
   btnStart.addEventListener("click", () => sendCmd("SESSION_START"));
   btnPause.addEventListener("click", () => sendCmd("SESSION_PAUSE"));
   btnStop.addEventListener("click", () => sendCmd("SESSION_STOP"));
+  btnOldCompPower.addEventListener("click", () => {
+    sendCmd(oldCompPowerOn ? "OLD_COMP_POWER_OFF" : "OLD_COMP_POWER_ON");
+  });
 
   connect();
 })();

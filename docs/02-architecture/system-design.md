@@ -18,7 +18,9 @@
 | :--- | :--- | :--- | :--- |
 | **Riadiaca jednotka (MCU)** | **WeMos D1 WiFi (ESP8266)** *(už dostupné)* | Čítanie senzora otáčok, výpočet telemetrie, Wi-Fi HTTP/WebSocket server | 0 € (vlastný HW) |
 | **Napájanie** | **5 V USB adaptér / Powerbanka** alebo **7–12 V DC adaptér** *(už dostupné)* | Stabilné napájanie ESP8266 cez `USB Micro-B` (5 V) alebo `DC Power Jack` (7–12 V) | 0 € |
-| **Prepojenie senzora** | 2× Dupont vodič (+ voliteľne 10 kΩ pull-up / 100 nF RC filter) | Neinvazívne napojenie na konektor kábla computeru (`22` ↔ `36`, senzor `35`) | ~0–1 € |
+| **Prepojenie senzora (vstup)** | 2× Dupont vodič (+ voliteľne 10 kΩ pull-up / 100 nF RC filter) | Neinvazívne napojenie na konektor kábla computeru (`22` ↔ `36`, senzor `35`) | ~0–1 € |
+| **Simulácia impulzov pre pôvodný computer (výstup)** | Optočlen **`PC817`** *(alebo `D6` open-drain)* | Bezpečné posielanie otáčok z `D6 (GPIO12)` do pôvodného computeru `AK070A` | ~0–0,30 € |
+| **Spínanie napájania `AK070A` (voliteľné)** | 5 V relé modul / high-side spínač na `+5V` vetve | Zapínanie/vypínanie `+5V` pre `AK070A` z `D7 (GPIO13)` (default `OFF` v UI) | ~1 € |
 
 > **Dostupné DC adaptéry autora (pre `DC Power Jack` 7–12 V, stred `+`):**
 > - **TP-Link `9 V / 0,6 A` (5,4 W)** — *optimálny pre DC Jack* (najmenšie zahrievanie regulátora, dostatočný prúd pre Wi-Fi špičky)
@@ -28,14 +30,18 @@
 > *(Pred zapojením do DC Jacku overiť polaritu konektora: stredný kolík `+`, vonkajší plášť `-`.)*
 
 > **Poznámka k mechanickej záťaži:** Podľa originálneho návodu sa záťaž (`1–8`) ovláda čisto mechanicky otočným kolieskom (`82`) a lankom (`78/79`). V PoC Variante A ostáva záťaž manuálna; prípadné doplnenie servomotora na lanko je mimo rozsahu PoC.
-> **Overenie pred zapojením (Pre-Assembly Gate):** Multimetrom overiť polaritu a spínanie 2-pinového konektora kábla `22` (typicky bezpotenciálový jazýčkový kontakt / Reed switch spínaný k GND pri každej otáčke).
+> **Overenie pred zapojením (Pre-Assembly Gate — OVERENÉ 2026-12-26):**
+> - Multimetrom overené na pôvodnom computeri `AK070A`: konektor senzora otáčok pracuje s **3,0 V** logikou (bezpotenciálový Reed switch), konektor tepovej frekvencie má `0,22 V`.
+> - Pôvodný computer napájaný bez AA batérií z pinu `5V`/`GND` WeMos D1 (overená funkčnosť do `5,7 V`).
 
 ### 2.2 Bloková schéma HW
 
 ```mermaid
 flowchart LR
-    USB["5V USB adaptér / Powerbanka"] -->|"micro-USB (5V -> 3.3V)"| MCU["WeMos D1 WiFi (ESP8266)"]
-    REED["Senzor otáčok (35) cez kábel 36/22"] -->|"D5 (GPIO14) + Pull-up / GND"| MCU
+    ADP["TP-Link 9V DC (0,6A)"] -->|"DC Power Jack (7-12V)"| MCU["WeMos D1 WiFi (ESP8266)"]
+    MCU -->|"5V + GND (bez AA baterií)"| OLD["Pôvodný computer AK070A"]
+    REED["Senzor otáčok (35) cez kábel 36/22"] -->|"D5 (GPIO14) + GND"| MCU
+    MCU -->|"D6 (GPIO12) -> PC817 / BC547 (20 ms pulz)"| OLD
     MCU <-->|"Wi-Fi (WebSocket + HTTP)"| CLIENT["Tablet / Telefón (Prehliadač)"]
 ```
 
@@ -45,7 +51,7 @@ flowchart LR
 
 ### 3.1 Firmware (WeMos D1 / ESP8266 — C++ / PlatformIO)
 
-> **Poznámka k pinom ESP8266:** Pre vstup senzora otáčok sa použije bezpečný pin **`D5 (GPIO14)`** s interným alebo externým pull-up rezistorom proti `GND`. Bootovacím pinom (`D3/GPIO0`, `D4/GPIO2`, `D8/GPIO15`) sa vyhneme.
+> **Poznámka k pinom ESP8266:** Pre vstup senzora otáčok sa použije bezpečný pin **`D5 (GPIO14)`** s interným alebo externým pull-up rezistorom proti `GND`, pre výstup simulácie impulzov pin **`D6 (GPIO12)`** (open-drain) a pre spínanie napájania `AK070A` pin **`D7 (GPIO13)`** (default `LOW = OFF`, spína `+5V` vetvu, `GND` ostáva trvalo spojené). Bootovacím pinom (`D3/GPIO0`, `D4/GPIO2`, `D8/GPIO15`) sa vyhneme.
 
 Firmware je rozdelený do oddelených modulov s jasnou hardvérovou abstrakciou (HAL):
 
@@ -61,6 +67,9 @@ Firmware je rozdelený do oddelených modulov s jasnou hardvérovou abstrakciou 
    - Poskytuje statickú webovú aplikáciu cez HTTP z pamäte `LittleFS` (ESP8266 SoftAP alebo lokálna Wi-Fi).
    - Odosiela živú telemetriu cez WebSocket minimálne 1× za sekundu (`1 Hz`, `NFR-01`) a prijíma povely relácie (`FR-02`).
    - Zabezpečuje transportné rozhranie `ICommTransport` pre budúci prechod na BLE FTMS.
+4. **PulseRepeater (`D6 / GPIO12`):**
+   - Pri každom platnom impulze zo `SensorManager` vygeneruje neblokujúci `20 ms` pulz (`HIGH` → `LOW` cez `millis()`) na pine `D6 (GPIO12)`.
+   - Cez optočlen `PC817` (alebo NPN `BC547`) tak presne zopakuje zopnutie senzora pre pôvodný computer `AK070A`.
 
 ### 3.2 Klientska aplikácia (Tablet / Telefón)
 
@@ -97,7 +106,4 @@ sequenceDiagram
 
 ## 5. Poznámky pre budúci rozvoj (Post-PoC)
 
-- **Súbežná prevádzka s pôvodným computerom (`AK070A`):**
-  - **Napájanie bez AA batérií:** Pôvodný computer je možné napájať z pinu `5V` a `GND` na WeMos D1 (pri napájaní WeMos cez `DC Power Jack` 9 V adaptérom a s vybratými AA batériami), prípadne cez samostatný 6 V stabilizátor.
-  - **Simulácia impulzov otáčok (`D6 / GPIO12`):** Pri každom platnom impulze z `D5` môže WeMos D1 generovať neblokujúci 20 ms pulz na pine `D6` cez **optočlen (`PC817` + 220–330 Ω)** (úplné galvanické oddelenie) alebo **NPN tranzistor (`BC547` + 1 kΩ)** pri spoločnom `GND` smerom na konektor `22` pôvodného computeru.
 - **Elektronické ovládanie záťaže / BLE FTMS:** Doplnenie hobby serva na mechanické lanko záťaže (`78/79`), prípadne prechod na `ESP32` pre podporu BLE FTMS (Zwift/Kinomap).

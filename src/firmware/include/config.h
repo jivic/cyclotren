@@ -5,7 +5,10 @@
 namespace cyclotren {
 
 // Hardware pins (WeMos D1 / ESP8266 safe GPIOs; avoid D3/GPIO0, D4/GPIO2, D8/GPIO15)
-constexpr uint8_t kSpeedSensorPin = 14;  // D5 (GPIO14)
+constexpr uint8_t kSpeedSensorPin = 14;    // D5 (GPIO14) - input from bike reed switch
+constexpr uint8_t kPulseRepeaterPin = 12;  // D6 (GPIO12) - open-drain output to original AK070A (INPUT idle, OUTPUT LOW pulse)
+constexpr uint16_t kPulseRepeaterWidthMs = 20;
+constexpr uint8_t kOldCompPowerPin = 13;   // D7 (GPIO13) - optional AK070A +5V power control (default LOW = OFF)
 
 // Sensor & calibration defaults
 constexpr uint8_t kPulsesPerRevolution = 1;

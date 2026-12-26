@@ -38,9 +38,24 @@ SensorProcessor gSensor(makeProfile());
 SessionManager gSession(kAutoPauseTimeoutMs);
 bool gImmediateTelemetry = false;
 uint32_t gLastTelemetryMs = 0;
+bool gRepeaterActive = false;
+uint32_t gRepeaterStartMs = 0;
+bool gOldCompPowerOn = false;
 
 void handleClientCommand(CommandType cmd) {
   const uint32_t now = millis();
+  if (cmd == CommandType::OLD_COMP_POWER_ON || cmd == CommandType::OLD_COMP_POWER_OFF) {
+    const bool nextState = (cmd == CommandType::OLD_COMP_POWER_ON);
+    if (nextState != gOldCompPowerOn) {
+      gOldCompPowerOn = nextState;
+      digitalWrite(kOldCompPowerPin, gOldCompPowerOn ? HIGH : LOW);
+      Serial.printf("[%lu] [INFO] OLD_COMP_POWER state=%s\n",
+                    now,
+                    gOldCompPowerOn ? "ON" : "OFF");
+      gImmediateTelemetry = true;
+    }
+    return;
+  }
   if (gSession.handleCommand(cmd, now)) {
     if (cmd == CommandType::SESSION_STOP) {
       gSensor.resetDistanceDelta();
@@ -88,6 +103,13 @@ void setup() {
   pinMode(kSpeedSensorPin, INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(kSpeedSensorPin), onSpeedSensorPulse, FALLING);
 
+  // Open-drain idle: high-impedance INPUT (no AA batteries allowed in AK070A)
+  pinMode(kPulseRepeaterPin, INPUT);
+
+  // Optional original computer power control (default OFF)
+  pinMode(kOldCompPowerPin, OUTPUT);
+  digitalWrite(kOldCompPowerPin, LOW);
+
   setupWifi();
   gComm.begin();
 }
@@ -100,7 +122,17 @@ void loop() {
     const uint32_t pulseMs = gPulseTimestampMs;
     gPulsePending = false;
     interrupts();
-    gSensor.onPulse(pulseMs);
+    if (gSensor.onPulse(pulseMs)) {
+      pinMode(kPulseRepeaterPin, OUTPUT);
+      digitalWrite(kPulseRepeaterPin, LOW);
+      gRepeaterActive = true;
+      gRepeaterStartMs = now;
+    }
+  }
+
+  if (gRepeaterActive && (now - gRepeaterStartMs) >= kPulseRepeaterWidthMs) {
+    pinMode(kPulseRepeaterPin, INPUT);
+    gRepeaterActive = false;
   }
 
   gSensor.tick(now);
@@ -125,6 +157,7 @@ void loop() {
     frame.distanceKm = gSession.getDistanceKm();
     frame.elapsedSeconds = gSession.getElapsedSeconds();
     frame.status = gSession.getStatus();
+    frame.oldCompPowerOn = gOldCompPowerOn;
 
     gComm.sendTelemetry(frame);
     gComm.cleanupClients();

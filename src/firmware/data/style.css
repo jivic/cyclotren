@@ -127,6 +127,23 @@ body {
 .btn-pause { background: var(--warn); }
 .btn-stop { background: var(--err); color: #ffffff; }
 
+.secondary-controls {
+  display: flex;
+}
+
+.btn-toggle {
+  width: 100%;
+  background: var(--card);
+  color: var(--muted);
+  border: 2px solid #334155;
+}
+
+.btn-toggle.is-on {
+  background: rgba(56, 189, 248, 0.2);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 .footer {
   text-align: center;
   color: var(--muted);

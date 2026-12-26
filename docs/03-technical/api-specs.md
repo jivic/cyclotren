@@ -46,7 +46,8 @@
   "speedKmh": 24.5,
   "distanceKm": 3.42,
   "elapsedSec": 510,
-  "status": "RUNNING"
+  "status": "RUNNING",
+  "oldCompPower": false
 }
 ```
 - `ts` (`uint32`): čas od štartu MCU v ms (`millis()`).
@@ -84,4 +85,6 @@ Povolené hodnoty `cmd`:
 - `"SESSION_START"` — spustí alebo obnoví reláciu (`IDLE`/`PAUSED` → `RUNNING`).
 - `"SESSION_PAUSE"` — pozastaví reláciu (`RUNNING` → `PAUSED`).
 - `"SESSION_STOP"` — ukončí reláciu, vynuluje `elapsedSec` a `distanceKm` (`→ IDLE`).
+- `"OLD_COMP_POWER_ON"` — zapne napájanie pôvodného computeru `AK070A` (`D7 = HIGH`).
+- `"OLD_COMP_POWER_OFF"` — vypne napájanie pôvodného computeru `AK070A` (`D7 = LOW`, predvolený stav po štarte).
 - `"PING"` — heartbeat; server odpovie správou `pong`.
