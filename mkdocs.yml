@@ -53,6 +53,7 @@ plugins:
   - search
 
 nav:
+  - Úvod: index.md
   - Pracovný tok: docs.md
   - Biznis:
       - Základné požiadavky: 01-business/requirements.md
@@ -61,6 +62,8 @@ nav:
   - Architektúra:
       - Systémový návrh: 02-architecture/system-design.md
       - Dátový model: 02-architecture/data-model.md
+      - ADR-001 (MCU a HW rozhranie): 02-architecture/adr/ADR-001-mcu-and-hw-interface.md
+      - ADR-002 (Komunikácia a Web UI): 02-architecture/adr/ADR-002-poc-comm-and-client.md
   - Technický dizajn:
       - API špecifikácia: 03-technical/api-specs.md
       - Štandardy kódu: 03-technical/coding-standards.md
@@ -69,3 +72,5 @@ nav:
       - Model hrozieb: 04-security/threat-model.md
       - Správa tajomstiev: 04-security/secret-management.md
       - Limity a audit: 04-security/rate-limits-audit.md
+  - Príručky:
+      - Montáž a používanie PoC: 05-guides/poc-setup-guide.md
