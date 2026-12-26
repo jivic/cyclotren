@@ -27,10 +27,17 @@
 - **When** dôjde k strate Wi-Fi signálu alebo vypnutiu riadiacej jednotky,
 - **Then** aplikácia do definovaného timeoutu zmení indikáciu na „Odpojené“ a prestane zobrazovať zastarané dáta ako živé.
 
+### AC-05: Tepová frekvencia (US-05, FR-05, NFR-01, NFR-05)
+- **Given** snímač tepovej frekvencie v rukovätiach je pripojený na `A0` a jeho signál je platný,
+- **When** aplikácia prijíma telemetriu,
+- **Then** zobrazuje aktuálnu tepovú frekvenciu v `bpm` a hodnotu obnovuje spolu s telemetriou minimálne raz za sekundu.
+- **When** snímač nie je pripojený, neposkytuje platné impulzy alebo uplynie technicky definovaný timeout bez platného signálu,
+- **Then** aplikácia zobrazí tepovú frekvenciu ako nedostupnú a nezobrazuje starú hodnotu ako aktuálnu.
+
 ---
 
 ## 2. Definícia hotového pre PoC (Definition of Done)
 
-- [ ] Všetky PoC požiadavky (`FR-01` až `FR-04`, `NFR-01` až `NFR-04`) sú pokryté schválenou architektúrou a technickým dizajnom.
-- [ ] Kód v `src/` prešiel testami v `tests/` (vrátane simulácie impulzov senzora otáčok).
-- [ ] Všetky akceptačné kritériá `AC-01` až `AC-04` boli úspešne overené na reálnom rotopede **InSportline Jupiter**.
+- [ ] Všetky PoC požiadavky (`FR-01` až `FR-05`, `NFR-01` až `NFR-05`) sú pokryté schválenou architektúrou a technickým dizajnom.
+- [ ] Kód v `src/` prešiel testami v `tests/` (vrátane simulácie impulzov senzorov otáčok a tepu).
+- [ ] Všetky akceptačné kritériá `AC-01` až `AC-05` boli úspešne overené na reálnom rotopede **InSportline Jupiter**.

@@ -9,6 +9,10 @@ constexpr uint8_t kSpeedSensorPin = 14;    // D5 (GPIO14) - input from bike reed
 constexpr uint8_t kPulseRepeaterPin = 12;  // D6 (GPIO12) - open-drain output to original AK070A (INPUT idle, OUTPUT LOW pulse)
 constexpr uint16_t kPulseRepeaterWidthMs = 20;
 constexpr uint8_t kOldCompPowerPin = 13;   // D7 (GPIO13) - optional AK070A +5V power control (default LOW = OFF)
+constexpr uint8_t kHeartRateAdcPin = 17;   // ESP8266 ADC/A0 pin index (A0, not GPIO0/D3)
+constexpr uint16_t kHeartRateThreshold = 200;
+constexpr uint16_t kHeartRateLowThreshold = 120;
+constexpr uint16_t kHeartRateTimeoutMs = 5000;
 
 // Sensor & calibration defaults
 constexpr uint8_t kPulsesPerRevolution = 1;

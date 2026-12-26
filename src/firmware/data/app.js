@@ -11,6 +11,8 @@
   const speedValue = document.getElementById("speedValue");
   const timeValue = document.getElementById("timeValue");
   const distanceValue = document.getElementById("distanceValue");
+  const heartRateValue = document.getElementById("heartRateValue");
+  const heartRateUnit = document.getElementById("heartRateUnit");
 
   const btnStart = document.getElementById("btnStart");
   const btnPause = document.getElementById("btnPause");
@@ -68,6 +70,14 @@
     speedValue.textContent = Number(data.speedKmh ?? 0).toFixed(1);
     timeValue.textContent = formatTime(Number(data.elapsedSec ?? 0));
     distanceValue.textContent = Number(data.distanceKm ?? 0).toFixed(2);
+    const heartRateBpm = Number(data.heartRateBpm ?? 0);
+    const heartRateConnected = Boolean(data.heartRateConnected);
+    heartRateValue.textContent = heartRateConnected && heartRateBpm > 0
+      ? String(heartRateBpm)
+      : "--";
+    heartRateUnit.textContent = heartRateConnected
+      ? "bpm"
+      : "bpm - nesnimane";
     setSessionStatus(data.status || "IDLE");
     setOldCompPowerUi(data.oldCompPower);
   }

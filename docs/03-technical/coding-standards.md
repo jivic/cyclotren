@@ -12,7 +12,7 @@
 ## 2. Firmware (C++17 / PlatformIO pre ESP8266)
 
 ### 2.1 Architektonické a pamäťové pravidlá (Embedded Safety)
-- **Oddelenie jadra od HW (`cyclotren_core`):** Triedy `SensorProcessor`, `SessionManager` a `ProtocolCodec` nesmú priamo závisieť od `Arduino.h` ani `ESP8266WiFi.h`, aby sa dali spúšťať ako natívne unit testy na PC (`pio test -e native`).
+- **Oddelenie jadra od HW (`cyclotren_core`):** Triedy `SensorProcessor`, `HeartRateProcessor`, `SessionManager` a `ProtocolCodec` nesmú priamo závisieť od `Arduino.h` ani `ESP8266WiFi.h`, aby sa dali spúšťať ako natívne unit testy na PC (`pio test -e native`). `main.cpp` zabezpečuje čítanie ADC z `A0` a odovzdáva vzorky jadru.
 - **Žiadne dynamické alokácie v `loop()`:** Nepoužívať `Arduino String` zreťazovanie ani `new`/`malloc` v bežiacich slučkách. Používať fixné buffery (`char buf[256]`, `snprintf`) a fixné JSON dokumenty (`StaticJsonDocument<256>`).
 - **Minimálna ISR rutina:** Obsluha prerušenia na `D5 (GPIO14)` musí byť označená `IRAM_ATTR` (resp. `ICACHE_RAM_ATTR`), vykonáva iba zápis `volatile` premennej a nesmie volať `Serial`, alokácie ani Wi-Fi funkcie.
 - **Neblokujúce časovanie:** Zákaz `delay()` v hlavnej slučke `loop()`; časovanie riešiť výhradne cez `millis()`.

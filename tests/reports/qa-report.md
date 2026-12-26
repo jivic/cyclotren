@@ -1,8 +1,9 @@
 # QA Report — CycloTren PoC (Varianta A)
 
-**Dátum:** 2026-12-25  
+**Dátum:** 2026-12-26
+
 **Task:** `TASK-202612-001`  
-**Stav:** Čiastočne overené lokálne (Web UI & kontrakt: PASS; C++ unit/integračné testy pripravené pre CI/PlatformIO; HW verifikácia čaká na fyzické zapojenie)
+**Stav:** Čiastočne overené lokálne (Web UI a C++ testy: PASS; HW verifikácia čaká na fyzické zapojenie)
 
 ---
 
@@ -11,8 +12,8 @@
 | Test / Príkaz | Rozsah | Výsledok | Poznámka |
 | :--- | :--- | :--- | :--- |
 | `node tests/integration/test_webui_contract.mjs` | Offline HTML/CSS/JS kontrakt, syntax `app.js`, WebSocket `/ws`, 5 s timeout, príkazy, hygiena tajomstiev | **PASS** | `test_webui_contract: ALL CHECKS PASSED` |
-| C++ unit testy (`tests/unit/*.cpp`) | `SensorProcessor`, `SessionManager`, `ProtocolCodec`, `RateLimiter` | **NEBEŽALI LOKÁLNE** | Na lokálnom stroji chýba `g++` / `pio`; pripravené na spustenie v CI / Docker (`DevOps`). |
-| C++ integračný test (`tests/integration/test_end_to_end_session.cpp`) | Simulácia jazdy s pulzami (60 RPM), JSON telemetria, auto-pauza | **NEBEŽAL LOKÁLNE** | Pripravené na spustenie s `g++ -std=c++17` alebo `pio test -e native`. |
+| PlatformIO native unit testy | `SensorProcessor`, `SessionManager`, `ProtocolCodec`, `HeartRateProcessor`, `RateLimiter` | **PASS** | 4 testovacie sady; príkaz a požiadavky sú v [platformio README](../platformio/README.md). |
+| PlatformIO native integračný test | Simulácia jazdy s pulzami (60 RPM), JSON telemetria, auto-pauza | **PASS** | 1 testovacia sada. |
 
 ---
 

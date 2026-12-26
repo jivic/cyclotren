@@ -58,6 +58,8 @@ void testSerialization() {
   frame.distanceKm = 3.42f;
   frame.elapsedSeconds = 510;
   frame.status = SessionStatus::RUNNING;
+  frame.heartRateBpm = 128;
+  frame.heartRateConnected = true;
 
   char buf[256];
   size_t n = ProtocolCodec::serializeTelemetry(frame, buf, sizeof(buf));
@@ -65,6 +67,8 @@ void testSerialization() {
   assert(std::strstr(buf, "\"type\":\"telemetry\"") != nullptr);
   assert(std::strstr(buf, "\"rpm\":72") != nullptr);
   assert(std::strstr(buf, "\"status\":\"RUNNING\"") != nullptr);
+  assert(std::strstr(buf, "\"heartRateBpm\":128") != nullptr);
+  assert(std::strstr(buf, "\"heartRateConnected\":true") != nullptr);
 
   n = ProtocolCodec::serializePong(12345, buf, sizeof(buf));
   assert(n > 0);

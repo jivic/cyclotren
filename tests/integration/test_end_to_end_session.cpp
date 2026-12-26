@@ -36,10 +36,14 @@ int main() {
   frame.distanceKm = session.getDistanceKm();
   frame.elapsedSeconds = session.getElapsedSeconds();
   frame.status = session.getStatus();
+  frame.heartRateBpm = 72;
+  frame.heartRateConnected = true;
 
   char out[256];
   assert(ProtocolCodec::serializeTelemetry(frame, out, sizeof(out)) > 0);
   assert(std::strstr(out, "\"rpm\":60") != nullptr);
+  assert(std::strstr(out, "\"heartRateBpm\":72") != nullptr);
+  assert(std::strstr(out, "\"heartRateConnected\":true") != nullptr);
 
   // Stop pedaling -> after 4000 ms, RPM=0 and session auto-pauses
   sensor.tick(9000);

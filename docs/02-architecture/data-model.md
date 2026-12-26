@@ -30,6 +30,8 @@ classDiagram
         +float distanceKm
         +uint32_t elapsedSeconds
         +SessionStatus status
+        +uint8_t heartRateBpm
+        +bool heartRateConnected
     }
 
     class CommandMessage {
@@ -40,6 +42,8 @@ classDiagram
     SessionState --> TelemetryFrame : emits 1 Hz
     CommandMessage --> SessionState : updates
 ```
+
+`TelemetryFrame` obsahuje `heartRateBpm` a `heartRateConnected` v každom rámci. Tep je platný až po dvoch po sebe idúcich impulzoch; ak od posledného platného impulzu uplynie aspoň `5 000 ms`, rámec nesie `heartRateBpm = 0` a `heartRateConnected = false`. Klient tieto údaje zobrazuje ako nedostupné, nie ako poslednú známu tepovú hodnotu.
 
 ---
 

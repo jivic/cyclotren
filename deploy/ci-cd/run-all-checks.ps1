@@ -9,7 +9,8 @@ if (Get-Command g++ -ErrorAction SilentlyContinue) {
     $core = @(
         "src/firmware/lib/cyclotren_core/SensorProcessor.cpp",
         "src/firmware/lib/cyclotren_core/SessionManager.cpp",
-        "src/firmware/lib/cyclotren_core/ProtocolCodec.cpp"
+        "src/firmware/lib/cyclotren_core/ProtocolCodec.cpp",
+        "src/firmware/lib/cyclotren_core/HeartRateProcessor.cpp"
     )
     New-Item -ItemType Directory -Force -Path "build/tests" | Out-Null
     Get-ChildItem -Path "tests/unit/*.cpp", "tests/integration/*.cpp" | ForEach-Object {

@@ -83,7 +83,7 @@ void CommServer::onWsEvent(AsyncWebSocket* /*server*/,
     }
     hasActiveClient_ = true;
     activeClientId_ = client->id();
-    Serial.printf("[%lu] [INFO] WS_CONNECT id=%u\n", millis(), client->id());
+    Serial.printf("[%lu] [INFO] WS_CONNECT id=%u\n", (unsigned long)millis(), client->id());
     return;
   }
 
@@ -91,7 +91,7 @@ void CommServer::onWsEvent(AsyncWebSocket* /*server*/,
     if (hasActiveClient_ && activeClientId_ == client->id()) {
       hasActiveClient_ = false;
       activeClientId_ = 0;
-      Serial.printf("[%lu] [INFO] WS_DISCONNECT id=%u\n", millis(), client->id());
+      Serial.printf("[%lu] [INFO] WS_DISCONNECT id=%u\n", (unsigned long)millis(), client->id());
     }
     return;
   }
@@ -104,7 +104,7 @@ void CommServer::onWsEvent(AsyncWebSocket* /*server*/,
 
     const uint32_t now = millis();
     if (!rateLimiter_.allow(now)) {
-      Serial.printf("[%lu] [WARN] RATE_LIMIT_DROP\n", now);
+      Serial.printf("[%lu] [WARN] RATE_LIMIT_DROP\n", (unsigned long)now);
       sendError(client, ErrorCode::RATE_LIMIT_DROP, "Rate limit exceeded");
       return;
     }
@@ -117,7 +117,9 @@ void CommServer::onWsEvent(AsyncWebSocket* /*server*/,
     CommandMessage cmd;
     const ErrorCode err = ProtocolCodec::parseCommand(reinterpret_cast<const char*>(data), len, cmd);
     if (err != ErrorCode::NONE) {
-      Serial.printf("[%lu] [WARN] INVALID_CMD code=%s\n", now, errorCodeToString(err));
+      Serial.printf("[%lu] [WARN] INVALID_CMD code=%s\n",
+                    (unsigned long)now,
+                    errorCodeToString(err));
       sendError(client, err, "Invalid command");
       return;
     }

@@ -2,6 +2,7 @@
 #include <ESP8266WiFi.h>
 
 #include "CommServer.h"
+#include "HeartRateProcessor.h"
 #include "SensorProcessor.h"
 #include "SessionManager.h"
 #include "config.h"
@@ -36,6 +37,9 @@ CalibrationProfile makeProfile() {
 
 SensorProcessor gSensor(makeProfile());
 SessionManager gSession(kAutoPauseTimeoutMs);
+HeartRateProcessor gHeartRate(kHeartRateThreshold,
+                              kHeartRateLowThreshold,
+                              kHeartRateTimeoutMs);
 bool gImmediateTelemetry = false;
 uint32_t gLastTelemetryMs = 0;
 bool gRepeaterActive = false;
@@ -50,7 +54,7 @@ void handleClientCommand(CommandType cmd) {
       gOldCompPowerOn = nextState;
       digitalWrite(kOldCompPowerPin, gOldCompPowerOn ? HIGH : LOW);
       Serial.printf("[%lu] [INFO] OLD_COMP_POWER state=%s\n",
-                    now,
+                    (unsigned long)now,
                     gOldCompPowerOn ? "ON" : "OFF");
       gImmediateTelemetry = true;
     }
@@ -61,7 +65,7 @@ void handleClientCommand(CommandType cmd) {
       gSensor.resetDistanceDelta();
     }
     Serial.printf("[%lu] [INFO] SESSION_CHANGE status=%s\n",
-                  now,
+                  (unsigned long)now,
                   sessionStatusToString(gSession.getStatus()));
     gImmediateTelemetry = true;
   }
@@ -79,16 +83,28 @@ void setupWifi() {
   }
   if (WiFi.status() == WL_CONNECTED) {
     Serial.printf("[%lu] [INFO] WIFI_READY mode=STA ssid=%s ip=%s\n",
-                  millis(),
+                  (unsigned long)millis(),
                   WIFI_STA_SSID,
                   WiFi.localIP().toString().c_str());
     return;
   }
 #endif
+  WiFi.disconnect(true);
+  delay(100);
   WiFi.mode(WIFI_AP);
-  WiFi.softAP(WIFI_AP_SSID, WIFI_AP_PASSWORD);
+  WiFi.setOutputPower(20.5);
+  if (!WiFi.softAPConfig(IPAddress(192, 168, 4, 1),
+                         IPAddress(192, 168, 4, 1),
+                         IPAddress(255, 255, 255, 0))) {
+    Serial.printf("[%lu] [ERROR] WIFI_AP_CONFIG_FAILED\n", (unsigned long)millis());
+    return;
+  }
+  if (!WiFi.softAP(WIFI_AP_SSID, WIFI_AP_PASSWORD, 1, false, 4)) {
+    Serial.printf("[%lu] [ERROR] WIFI_AP_START_FAILED\n", (unsigned long)millis());
+    return;
+  }
   Serial.printf("[%lu] [INFO] WIFI_READY mode=AP ssid=%s ip=%s\n",
-                millis(),
+                (unsigned long)millis(),
                 WIFI_AP_SSID,
                 WiFi.softAPIP().toString().c_str());
 }
@@ -98,7 +114,7 @@ void setupWifi() {
 void setup() {
   Serial.begin(115200);
   Serial.println();
-  Serial.printf("[%lu] [INFO] BOOT CycloTren-PoC\n", millis());
+  Serial.printf("[%lu] [INFO] BOOT CycloTren-PoC\n", (unsigned long)millis());
 
   pinMode(kSpeedSensorPin, INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(kSpeedSensorPin), onSpeedSensorPulse, FALLING);
@@ -116,6 +132,7 @@ void setup() {
 
 void loop() {
   const uint32_t now = millis();
+  gHeartRate.update(static_cast<uint16_t>(analogRead(kHeartRateAdcPin)), now);
 
   if (gPulsePending) {
     noInterrupts();
@@ -141,7 +158,7 @@ void loop() {
   const bool hasPulse = gSensor.getLastValidPulseMs() > 0;
   if (gSession.update(now, gSensor.getLastValidPulseMs(), hasPulse, deltaKm)) {
     Serial.printf("[%lu] [INFO] SESSION_CHANGE status=%s\n",
-                  now,
+                  (unsigned long)now,
                   sessionStatusToString(gSession.getStatus()));
     gImmediateTelemetry = true;
   }
@@ -158,6 +175,8 @@ void loop() {
     frame.elapsedSeconds = gSession.getElapsedSeconds();
     frame.status = gSession.getStatus();
     frame.oldCompPowerOn = gOldCompPowerOn;
+    frame.heartRateBpm = gHeartRate.getBpm();
+    frame.heartRateConnected = gHeartRate.isConnected(now);
 
     gComm.sendTelemetry(frame);
     gComm.cleanupClients();
