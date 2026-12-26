@@ -17,8 +17,15 @@
 | Komponent | Modul | Účel | Odhadovaná cena |
 | :--- | :--- | :--- | :--- |
 | **Riadiaca jednotka (MCU)** | **WeMos D1 WiFi (ESP8266)** *(už dostupné)* | Čítanie senzora otáčok, výpočet telemetrie, Wi-Fi HTTP/WebSocket server | 0 € (vlastný HW) |
-| **Napájanie** | **5 V USB adaptér / Powerbanka** *(bežne dostupné)* | Stabilné napájanie ESP8266 cez micro-USB (nahrádza 4× AA batérie pôvodného computeru) | 0 € |
+| **Napájanie** | **5 V USB adaptér / Powerbanka** alebo **7–12 V DC adaptér** *(už dostupné)* | Stabilné napájanie ESP8266 cez `USB Micro-B` (5 V) alebo `DC Power Jack` (7–12 V) | 0 € |
 | **Prepojenie senzora** | 2× Dupont vodič (+ voliteľne 10 kΩ pull-up / 100 nF RC filter) | Neinvazívne napojenie na konektor kábla computeru (`22` ↔ `36`, senzor `35`) | ~0–1 € |
+
+> **Dostupné DC adaptéry autora (pre `DC Power Jack` 7–12 V, stred `+`):**
+> - **TP-Link `9 V / 0,6 A` (5,4 W)** — *optimálny pre DC Jack* (najmenšie zahrievanie regulátora, dostatočný prúd pre Wi-Fi špičky)
+> - **CS Power Supply `12 V / 2 A`**
+> - **OEM ADS10-B 120100 `12 V / 1 A`**
+>
+> *(Pred zapojením do DC Jacku overiť polaritu konektora: stredný kolík `+`, vonkajší plášť `-`.)*
 
 > **Poznámka k mechanickej záťaži:** Podľa originálneho návodu sa záťaž (`1–8`) ovláda čisto mechanicky otočným kolieskom (`82`) a lankom (`78/79`). V PoC Variante A ostáva záťaž manuálna; prípadné doplnenie servomotora na lanko je mimo rozsahu PoC.
 > **Overenie pred zapojením (Pre-Assembly Gate):** Multimetrom overiť polaritu a spínanie 2-pinového konektora kábla `22` (typicky bezpotenciálový jazýčkový kontakt / Reed switch spínaný k GND pri každej otáčke).

@@ -19,8 +19,13 @@ Táto príručka popisuje postup zapojenia dosky **WeMos D1 WiFi (ESP8266)** k r
 | :--- | :--- | :--- |
 | **Senzor otáčok** (1. vodič kábla `22/36`) | **`D5` (`D13/SCK/D5`, `GPIO14`)** | Vstup s interným `INPUT_PULLUP` |
 | **Senzor otáčok** (2. vodič kábla `22/36`) | **`GND`** | Spoločná zem |
-| **Napájanie dosky** | **`USB Micro-B Port`** | Odporúčaný **5 V USB adaptér / powerbanka** *(DC Jack vyžaduje 7–12 V)* |
+| **Napájanie dosky** | **`USB Micro-B Port`** alebo **`DC Power Jack`** | **5 V USB adaptér / powerbanka** do Micro-B, prípadne **7–12 V DC adaptér** do DC Jacku |
 | **Mechanická záťaž (`1–8`)** | *Nezapája sa* | V PoC Variante A ostáva na pôvodnom otočnom koliesku |
+
+> **Dostupné DC adaptéry pre `DC Power Jack` (overiť polaritu stred `+`):**
+> - **TP-Link `9 V / 0,6 A` (5,4 W)** *(odporúčaný — najmenej zahrieva regulátor)*
+> - **CS Power Supply `12 V / 2 A`**
+> - **OEM ADS10-B 120100 `12 V / 1 A`**
 
 ---
 
