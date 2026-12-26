@@ -92,3 +92,12 @@ sequenceDiagram
     U->>WS: SESSION_STOP
     WS->>SM: Vynulovať počítadlá -> IDLE
 ```
+
+---
+
+## 5. Poznámky pre budúci rozvoj (Post-PoC)
+
+- **Súbežná prevádzka s pôvodným computerom (`AK070A`):**
+  - **Napájanie bez AA batérií:** Pôvodný computer je možné napájať z pinu `5V` a `GND` na WeMos D1 (pri napájaní WeMos cez `DC Power Jack` 9 V adaptérom a s vybratými AA batériami), prípadne cez samostatný 6 V stabilizátor.
+  - **Simulácia impulzov otáčok (`D6 / GPIO12`):** Pri každom platnom impulze z `D5` môže WeMos D1 generovať neblokujúci 20 ms pulz na pine `D6` cez **optočlen (`PC817` + 220–330 Ω)** (úplné galvanické oddelenie) alebo **NPN tranzistor (`BC547` + 1 kΩ)** pri spoločnom `GND` smerom na konektor `22` pôvodného computeru.
+- **Elektronické ovládanie záťaže / BLE FTMS:** Doplnenie hobby serva na mechanické lanko záťaže (`78/79`), prípadne prechod na `ESP32` pre podporu BLE FTMS (Zwift/Kinomap).
