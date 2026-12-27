@@ -45,6 +45,8 @@ uint32_t gLastTelemetryMs = 0;
 bool gRepeaterActive = false;
 uint32_t gRepeaterStartMs = 0;
 bool gOldCompPowerOn = false;
+constexpr uint32_t kHeartRateSampleIntervalMs = 10;  // 100 Hz vzorkovanie (úplne stačí pre tep)
+uint32_t gLastHeartRateSampleMs = 0;
 
 void handleClientCommand(CommandType cmd) {
   const uint32_t now = millis();
@@ -74,7 +76,9 @@ void handleClientCommand(CommandType cmd) {
 CommServer gComm(kHttpPort, handleClientCommand);
 
 void setupWifi() {
+  const char* staStatus = "not_configured";
 #if defined(WIFI_STA_SSID) && defined(WIFI_STA_PASSWORD)
+  staStatus = "failed";
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_STA_SSID, WIFI_STA_PASSWORD);
   uint32_t startMs = millis();
@@ -82,29 +86,30 @@ void setupWifi() {
     delay(250);
   }
   if (WiFi.status() == WL_CONNECTED) {
-    Serial.printf("[%lu] [INFO] WIFI_READY mode=STA ssid=%s ip=%s\n",
+    Serial.printf("[%lu] [INFO] WIFI_READY mode=STA sta=connected ssid=%s ip=%s\n",
                   (unsigned long)millis(),
                   WIFI_STA_SSID,
                   WiFi.localIP().toString().c_str());
     return;
   }
 #endif
+
+  Serial.begin(115200);
+  delay(100);
+  Serial.println();
+  Serial.println("AP booting");
+
+  WiFi.persistent(false);
   WiFi.disconnect(true);
   delay(100);
   WiFi.mode(WIFI_AP);
-  WiFi.setOutputPower(20.5);
-  if (!WiFi.softAPConfig(IPAddress(192, 168, 4, 1),
-                         IPAddress(192, 168, 4, 1),
-                         IPAddress(255, 255, 255, 0))) {
-    Serial.printf("[%lu] [ERROR] WIFI_AP_CONFIG_FAILED\n", (unsigned long)millis());
-    return;
-  }
   if (!WiFi.softAP(WIFI_AP_SSID, WIFI_AP_PASSWORD, 1, false, 4)) {
     Serial.printf("[%lu] [ERROR] WIFI_AP_START_FAILED\n", (unsigned long)millis());
     return;
   }
-  Serial.printf("[%lu] [INFO] WIFI_READY mode=AP ssid=%s ip=%s\n",
+  Serial.printf("[%lu] [INFO] WIFI_READY mode=AP sta=%s ssid=%s ip=%s\n",
                 (unsigned long)millis(),
+                staStatus,
                 WIFI_AP_SSID,
                 WiFi.softAPIP().toString().c_str());
 }
@@ -132,7 +137,12 @@ void setup() {
 
 void loop() {
   const uint32_t now = millis();
-  gHeartRate.update(static_cast<uint16_t>(analogRead(kHeartRateAdcPin)), now);
+
+  // Neblokujúce čítanie tepu každých 10 ms (nezaťažuje Wi-Fi RF na ESP8266)
+  if ((now - gLastHeartRateSampleMs) >= kHeartRateSampleIntervalMs) {
+    gLastHeartRateSampleMs = now;
+    gHeartRate.update(static_cast<uint16_t>(analogRead(kHeartRateAdcPin)), now);
+  }
 
   if (gPulsePending) {
     noInterrupts();
@@ -181,4 +191,7 @@ void loop() {
     gComm.sendTelemetry(frame);
     gComm.cleanupClients();
   }
+
+  // Uvoľnenie procesora pre interný Wi-Fi stack ESP8266
+  delay(1);
 }
