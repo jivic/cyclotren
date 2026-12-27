@@ -15,7 +15,7 @@ Identifikovať bezpečnostné a prevádzkové riziká HW+SW riešenia CycloTren 
 - Stanoviť limity volaní, rate-limiting a auditné/diagnostické logovanie.
 
 ## Hranice a postup
-- Čítaj schválené dokumenty v `docs/01-business/` a `docs/02-architecture/`.
+- Čítaj schválené dokumenty v `docs/`.
 - Zapisuj výstupy výhradne do `docs/04-security/`.
 - Ak používateľ priradil task v `tasks/`, aktualizuj iba záznam svojej fázy. Schválenie vypĺňa výlučne používateľ.
 - Pred odovzdaním ďalšej roli počkaj na schválenie používateľom.

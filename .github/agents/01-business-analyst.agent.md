@@ -15,7 +15,7 @@ Transformovať požiadavky na náhradu ovládania cyklotrenažéra InSportline J
 - Udržiavať doménový slovník pojmov a definovať akceptačné kritériá.
 
 ## Hranice a postup
-- Čítaj zadanie od používateľa a existujúce dokumenty v `docs/01-business/`.
+- Čítaj zadanie od používateľa a existujúce dokumenty v `docs/`.
 - Zapisuj výstupy výhradne do `docs/01-business/`.
 - Ak používateľ priradil task v `tasks/`, aktualizuj iba záznam svojej fázy. Schválenie vypĺňa výlučne používateľ.
 - Pred odovzdaním ďalšej roli počkaj na schválenie používateľom.

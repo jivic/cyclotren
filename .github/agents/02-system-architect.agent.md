@@ -15,7 +15,7 @@ Navrhnúť robustnú hardvérovo-softvérovú architektúru systému CycloTren s
 - Dokumentovať kľúčové architektonické rozhodnutia vo forme ADR v `docs/02-architecture/adr/`.
 
 ## Hranice a postup
-- Čítaj schválené výstupy v `docs/01-business/`.
+- Čítaj schválené výstupy v `docs/`.
 - Zapisuj výstupy výhradne do `docs/02-architecture/`.
 - Ak používateľ priradil task v `tasks/`, aktualizuj iba záznam svojej fázy. Schválenie vypĺňa výlučne používateľ.
 - Pred odovzdaním ďalšej roli počkaj na schválenie používateľom.

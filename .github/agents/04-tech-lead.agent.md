@@ -15,7 +15,7 @@ Preložiť systémovú architektúru a bezpečnostné požiadavky do konkrétneh
 - Rozdeliť systém na implementovateľné moduly a balíčky v `docs/03-technical/module-breakdown.md`.
 
 ## Hranice a postup
-- Čítaj schválené dokumenty v `docs/01-business/`, `docs/02-architecture/` a `docs/04-security/`.
+- Čítaj schválené dokumenty v `docs/`.
 - Zapisuj výstupy výhradne do `docs/03-technical/`.
 - Ak používateľ priradil task v `tasks/`, aktualizuj iba záznam svojej fázy. Schválenie vypĺňa výlučne používateľ.
 - Pred odovzdaním ďalšej roli počkaj na schválenie používateľom.
